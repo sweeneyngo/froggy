@@ -83,9 +83,6 @@ h1 svg { display: block; height: 34px; fill: var(--g); }
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 8px; color: var(--dim); font-size: 13px; }
 .key b { color: var(--ink); font-weight: 600; }
 .legend { display: flex; gap: 4px 18px; }
-#lights { display: flex; gap: 5px; }
-#lights i { transition: background-color 0.25s, scale 0.25s var(--spring); width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
-#lights i.on { background: var(--g); scale: 1.35; transition-duration: 0.04s; }
 #spread { width: 132px; height: 30px; }
 .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--clip); }
 .swatch.video { background: var(--sep); }
@@ -167,7 +164,7 @@ h1 svg { display: block; height: 34px; fill: var(--g); }
   .tools #metronome { margin-right: auto; }
   .player > .key { order: 3; }
   .player > .cut { order: 4; }
-  header > .grow, .key > .grow, #lights { display: none; }
+  header > .grow, .key > .grow { display: none; }
 
   .now { margin: 20px 0 24px; }
   #title { font-size: 24px; }

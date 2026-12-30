@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BAR, BEAT, GRID_START, clock, gridPosition, litBeat, missInWords, onBeatPercent, preciseClock, signedMs } from '../src/time'
+import { BAR, BEAT, GRID_START, beatPhase, clock, gridPosition, missInWords, onBeatPercent, preciseClock, signedMs } from '../src/time'
 
 describe('grid', () => {
   it('names positions from bar 1', () => {
@@ -8,10 +8,10 @@ describe('grid', () => {
     expect(gridPosition(GRID_START + BAR + BEAT * 2.25)).toBe('2.3.2')
     expect(gridPosition(0)).toBe('1.1.1')
   })
-  it('lights each beat for its first half', () => {
-    expect(litBeat(GRID_START + 0.01)).toBe(0)
-    expect(litBeat(GRID_START + BEAT * 3.2)).toBe(3)
-    expect(litBeat(GRID_START + BEAT * 3.8)).toBe(-1)
+  it('measures how far into a beat a time is', () => {
+    expect(beatPhase(GRID_START)).toBe(0)
+    expect(beatPhase(GRID_START + BEAT * 3.25)).toBeCloseTo(0.25)
+    expect(beatPhase(GRID_START - BEAT * 0.25)).toBeCloseTo(0.75)
   })
   it('counts syllables on the beat', () => {
     expect(onBeatPercent([0, -20, 21, 40])).toBe(50)

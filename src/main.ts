@@ -6,7 +6,7 @@ import { Glide, pulse, swapText } from './motion'
 import { type PlayRequest, Player } from './player'
 import { createTiles } from './tiles'
 import { type View, drawTimeline, missAt } from './timeline'
-import { beatPhase, clock, litBeat } from './time'
+import { beatPhase, clock } from './time'
 import { enableTooltips, setTip } from './tooltip'
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -31,7 +31,6 @@ const ui = {
   voiceOnly: button('voice-only'),
   metronome: button('metronome'),
 }
-const lights = [...document.querySelectorAll('#lights i')]
 const sources = [...document.querySelectorAll<HTMLButtonElement>('[data-source]')]
 
 const opening = song.lines[0].start - 0.3
@@ -104,8 +103,6 @@ function draw(): void {
   const offset = cut.clip === null ? cut.originalStart : 0
   drawRecording(ui.recording, cut, color, player.mode === 'clip' ? player.time - offset : null)
   showLine()
-  const lit = view.playing ? litBeat(view.position) : -1
-  lights.forEach((light, i) => light.classList.toggle('on', i === lit))
   ui.play.style.setProperty('--pulse', String(view.playing ? pulse(beatPhase(view.position)) : 0))
   ui.clock.textContent = clock(view.position)
 }

@@ -30,13 +30,6 @@ export function beatPhase(seconds: number): number {
   return beats - Math.floor(beats)
 }
 
-/** Beat within the bar (0-3) while its light should be lit, otherwise -1. */
-export function litBeat(seconds: number): number {
-  const beats = (seconds - GRID_START) / BEAT
-  const whole = Math.floor(beats)
-  return beats - whole < 0.55 ? ((whole % 4) + 4) % 4 : -1
-}
-
 export function signedMs(ms: number): string {
   const rounded = Math.round(ms)
   if (rounded === 0) return '0 ms'
