@@ -39,14 +39,14 @@
 }
 
 * { box-sizing: border-box; }
-body { display: flex; min-height: 100vh; margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Allo, system-ui, sans-serif; }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Allo, system-ui, sans-serif; }
 main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .page { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px; }
 canvas { display: block; width: 100%; }
 .grow { flex: 1; }
 
 button { transition: color 0.18s, background-color 0.18s, scale 0.18s var(--spring), opacity 0.18s; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-button:focus-visible { outline: 2px solid var(--g); outline-offset: 3px; border-radius: 4px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--g); outline-offset: 3px; border-radius: 4px; }
 button:disabled { opacity: 0.4; cursor: default; }
 
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
@@ -125,6 +125,12 @@ h1 svg { display: block; height: 34px; fill: var(--g); }
 .times button::before { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); content: ''; transition: background-color 0.18s, transform 0.25s var(--spring); }
 .times button:hover::before, .times button.at::before { background: var(--g); transform: scale(1.5); }
 
+footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+footer .page { padding-top: 18px; padding-bottom: 20px; }
+footer p { margin: 0 0 4px; }
+footer a { color: var(--ink); text-decoration-color: var(--dim); text-underline-offset: 3px; transition: color 0.18s; }
+footer a:hover { color: var(--g); }
+
 #tooltip { position: fixed; z-index: 1; width: max-content; max-width: min(260px, calc(100vw - 20px)); padding: 6px 10px; border-radius: 7px; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.35; pointer-events: none; transition: opacity 0.14s, translate 0.2s var(--ease); }
 @starting-style {
   #tooltip:not([hidden]) { opacity: 0; translate: 0 4px; }
@@ -190,6 +196,10 @@ h1 svg { display: block; height: 34px; fill: var(--g); }
   .times { height: 32px; }
   .times::before { top: 15.5px; }
   .times button { width: 32px; height: 32px; margin-left: -16px; }
+}
+
+@media (max-width: 600px) {
+  footer p { margin-bottom: 10px; line-height: 1.7; }
 }
 
 @media (max-width: 350px) {

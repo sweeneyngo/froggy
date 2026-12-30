@@ -23,4 +23,8 @@ pnpm dev
 
 ## Credits
 
-Mashup by flake. "Casin" by glue70. Lúcio, his voice lines and his emblem belong to Blizzard Entertainment. This is an unofficial fan project. The [Allo](src/fonts/Allo/OFL.txt) typeface is under the SIL Open Font License.
+Mashup by [flake](https://www.youtube.com/@flakeboi). ["Casin"](https://soundcloud.com/glue70/casin) by glue70. Lúcio is voiced by Jonny Cruz. The site was inspired by [Joelyeen's Deadlock Splicer](https://joelyeen-deadlock.pages.dev/). The audio was made with [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) and [Rubber Band](https://breakfastquay.com/rubberband/).
+
+This is a fan project, not affiliated with or endorsed by Blizzard Entertainment. Overwatch™ is a trademark of Blizzard Entertainment, Inc., in the U.S. and/or other countries. Lúcio, his voice lines and his emblem belong to Blizzard Entertainment.
+
+The [Allo](src/fonts/Allo/OFL.txt) typeface is under the SIL Open Font License.
