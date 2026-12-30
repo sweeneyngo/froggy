@@ -276,10 +276,6 @@ function bindCut(): void {
     const { clip } = song.cuts[view.selected]
     if (clip !== null) void start({ file: clip, from: 0, length: song.clips[clip].length, mode: 'clip' })
   })
-  button('in-song').addEventListener('click', () => {
-    const [from, to] = rangeOf(song.cuts[view.selected], view.source)
-    playSong(from - 1, to + 1)
-  })
   ui.move.addEventListener('click', () => {
     numbers = !numbers
     showCut()
