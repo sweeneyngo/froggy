@@ -1,9 +1,11 @@
 import { type Palette, type Surface, clipped, drawBars, surface } from './canvas'
-import { type Source, hitOf, peaksOf, rangeOf, song } from './data'
-import { BAR, BEAT, GRID_START, SIXTEENTH, isOnBeat } from './time'
+import { type Source, hitOf, lineStart, peaksOf, rangeOf, song } from './data'
+import { BAR, BEAT, GRID_START, SIXTEENTH, isOnBeat, missInWords } from './time'
 
 export interface View {
   source: Source
+  /** Where things are drawn: 0 is the mix, 1 the original, in between while switching. */
+  blend: number
   /** Selected cut. */
   selected: number
   /** Playhead, left edge and width of the timeline, in seconds. */
@@ -14,7 +16,8 @@ export interface View {
 }
 
 const FONT = 'Allo, system-ui, sans-serif'
-const CUTS_TOP = 40
+const LABEL_TOP = 18
+const CUTS_TOP = 42
 const HITS_BOTTOM = 22
 
 interface Frame extends Surface {
@@ -40,15 +43,18 @@ function drawBarBands({ g, w, h, view, color, x, hitsY }: Frame): void {
   }
 }
 
+/** Labels start at the left edge of their line's first cut, and stay in view while the line does. */
 function drawLines({ g, view, color, x }: Frame): void {
   g.font = `600 13px ${FONT}`
+  const starts = song.lines.map((_, i) => lineStart(i, view.blend))
   song.lines.forEach((line, i) => {
-    const [start] = rangeOf(line, view.source)
-    const end = i + 1 < song.lines.length ? rangeOf(song.lines[i + 1], view.source)[0] : song.length
+    const start = starts[i]
+    const end = i + 1 < starts.length ? starts[i + 1] : song.length
     if (end < view.left || start > view.left + view.span) return
-    clipped(g, [x(start), 16, x(end) - x(start) - 8, 24], () => {
+    const left = Math.max(0, x(start))
+    clipped(g, [left, LABEL_TOP, x(end) - left - 8, CUTS_TOP - LABEL_TOP], () => {
       g.fillStyle = view.position >= start && view.position < end ? color.ink : color.dim
-      g.fillText(line.text, x(start) + 6, 33)
+      g.fillText(line.text, left, CUTS_TOP - 8)
     })
   })
 }
@@ -61,7 +67,7 @@ function cutColors(color: Palette, selected: boolean, fromGame: boolean): [strin
 function drawCuts({ g, w, h, view, color, x }: Frame): void {
   const height = h - CUTS_TOP - 50
   song.cuts.forEach((cut, i) => {
-    const [from, to] = rangeOf(cut, view.source)
+    const [from, to] = rangeOf(cut, view.blend)
     if (x(to) < 0 || x(from) > w) return
     const [fill, wave] = cutColors(color, i === view.selected, cut.clip !== null)
     g.fillStyle = fill
@@ -85,7 +91,11 @@ function drawCuts({ g, w, h, view, color, x }: Frame): void {
 function drawBeat({ g, h, color }: Frame, left: number, bar: number | null): void {
   g.globalAlpha = bar === null ? 0.35 : 0.8
   if (bar === null) g.fillRect(left - 0.5, CUTS_TOP - 4, 1, h)
-  else g.fillRect(left - 1, 0, 2, h)
+  else {
+    // Leave a gap so the line doesn't run through the labels.
+    g.fillRect(left - 1, 0, 2, LABEL_TOP - 3)
+    g.fillRect(left - 1, CUTS_TOP - 4, 2, h)
+  }
   g.globalAlpha = 1
   if (bar === null) return
   g.font = `800 12px ${FONT}`
@@ -114,7 +124,7 @@ function drawGrid(frame: Frame): void {
 function drawHits({ g, w, view, color, x, hitsY }: Frame): void {
   g.lineWidth = 2
   for (const hit of song.hits) {
-    const { time, error } = hitOf(hit, view.source)
+    const { time, error } = hitOf(hit, view.blend)
     const dot = x(time)
     if (dot < -20 || dot > w + 20) continue
     g.strokeStyle = g.fillStyle = isOnBeat(error) ? color.g : color.off
@@ -141,10 +151,10 @@ export function drawTimeline(canvas: HTMLCanvasElement, view: View, color: Palet
   area.g.fillRect(x(view.position) - 0.75, 0, 1.5, area.h)
 }
 
-/** The error in ms of the syllable under the pointer, if there is one. */
-export function errorAt(canvas: HTMLCanvasElement, view: View, event: MouseEvent): number | null {
-  if (event.offsetY < canvas.clientHeight - 50) return null
+/** How far off the syllable under the pointer is, or nothing when there is none. */
+export function missAt(canvas: HTMLCanvasElement, view: View, event: MouseEvent): string {
+  if (event.offsetY < canvas.clientHeight - 50) return ''
   const time = view.left + (event.offsetX / canvas.clientWidth) * view.span
-  const hit = song.hits.map((h) => hitOf(h, view.source)).find((h) => Math.abs(h.time - time) < view.span * 0.008)
-  return hit ? hit.error : null
+  const hit = song.hits.map((h) => hitOf(h, view.source)).find((h) => Math.abs(h.time - time) < view.span * 0.01)
+  return hit ? missInWords(hit.error) : ''
 }

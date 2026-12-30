@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BAR, BEAT, GRID_START, clock, gridPosition, litBeat, onBeatPercent, preciseClock, signedMs } from '../src/time'
+import { BAR, BEAT, GRID_START, clock, gridPosition, litBeat, missInWords, onBeatPercent, preciseClock, signedMs } from '../src/time'
 
 describe('grid', () => {
   it('names positions from bar 1', () => {
@@ -25,6 +25,11 @@ describe('formatting', () => {
     expect(preciseClock(9.04)).toBe('0:09.0')
     expect(clock(-1)).toBe('0:00')
     expect(clock(61.9)).toBe('1:01')
+  })
+  it('says how far off a syllable is', () => {
+    expect(missInWords(12.4)).toBe('12 ms late')
+    expect(missInWords(-40)).toBe('40 ms early')
+    expect(missInWords(0.2)).toBe('On the beat')
   })
   it('signs milliseconds', () => {
     expect(signedMs(-64.6)).toBe('−65 ms')

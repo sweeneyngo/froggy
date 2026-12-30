@@ -34,7 +34,6 @@ function buildTile(text: string, play: (line: number) => void): Tile {
     const { start } = song.lines[line]
     const dot = document.createElement('button')
     dot.style.left = `${((start / song.length) * 100).toFixed(2)}%`
-    dot.title = preciseClock(start)
     dot.ariaLabel = `Play ${text} at ${preciseClock(start)}`
     dot.addEventListener('click', () => {
       play(line)

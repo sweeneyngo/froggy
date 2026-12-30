@@ -54,7 +54,7 @@ export function drawRecording(canvas: HTMLCanvasElement, cut: Cut, color: Palett
 /** How far syllables land from the grid, in 8 ms steps. Returns the share on the beat. */
 export function drawSpread(canvas: HTMLCanvasElement, view: View, color: Palette): number {
   const { g, w, h } = surface(canvas)
-  const errors = song.hits.map((hit) => hitOf(hit, view.source).error)
+  const errors = song.hits.map((hit) => hitOf(hit, view.blend).error)
   const bins = Array.from({ length: 19 }, () => 0)
   for (const error of errors) bins[Math.max(0, Math.min(18, Math.round(error / 8) + 9))] += 1
   const most = Math.max(...bins)
@@ -79,22 +79,28 @@ export const moveOf = (cut: Cut): Move => ({
   speed: (cut.originalEnd - cut.originalStart) / (cut.end - cut.start),
 })
 
-/** The move and stretch as a small picture: hollow dot = original place, bars = length before and after. */
-export function movePicture(cut: Cut): string {
+export function moveInWords(cut: Cut): string {
   const { ms, speed } = moveOf(cut)
-  const from = 95 - Math.max(-150, Math.min(150, ms)) * 0.56
-  const edge = from + (ms > 0 ? 5 : -5)
-  const before = 188 * Math.min(1, speed)
-  const after = 188 * Math.min(1, 1 / speed)
-  return `<svg viewBox="0 0 190 40" aria-hidden="true">
-    <path class="axis" d="M1 12h188"/><circle class="was" cx="${from}" cy="12" r="5"/>
-    <path class="move" d="M${edge} 12H95"/><circle class="is" cx="95" cy="12" r="5.5"/>
-    <rect class="before" x="1" y="27" width="${before}" height="4" rx="2"/>
-    <rect class="is" x="1" y="34" width="${after}" height="4" rx="2"/></svg>`
+  const distance = Math.abs(Math.round(ms))
+  const moved = distance === 0 ? 'Not moved' : `${distance} ms ${ms > 0 ? 'later' : 'earlier'}`
+  const factor = speed.toFixed(2)
+  return factor === '1.00' ? `${moved}, same speed` : `${moved}, ${factor}x speed`
 }
 
-export function moveNumbers(cut: Cut): string {
+function part(root: HTMLElement, name: string): HTMLElement | SVGElement {
+  const found = root.querySelector<HTMLElement | SVGElement>(`.${name}`)
+  if (!found) throw new Error(`.${name} is missing`)
+  return found
+}
+
+/** The move and stretch as a small picture: hollow dot = original place, bars = length before and after. */
+export function showMove(root: HTMLElement, cut: Cut): void {
   const { ms, speed } = moveOf(cut)
+  const from = -Math.max(-150, Math.min(150, ms)) * 0.56
+  part(root, 'was').style.transform = `translateX(${from}px)`
+  part(root, 'path').style.transform = `scaleX(${from / 84})`
+  part(root, 'before').style.transform = `scaleX(${Math.min(1, speed)})`
+  part(root, 'after').style.transform = `scaleX(${Math.min(1, 1 / speed)})`
   const values = [gridPosition(cut.start), signedMs(ms), preciseClock(cut.start), `${speed.toFixed(2)}x`]
-  return `<span class="numbers">${values.map((value) => `<b>${value}</b>`).join('')}</span>`
+  part(root, 'numbers').innerHTML = values.map((value) => `<b>${value}</b>`).join('')
 }

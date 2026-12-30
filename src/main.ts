@@ -1,11 +1,13 @@
 import './style.css'
 import { readPalette } from './canvas'
 import { type Source, cutAt, lineAt, rangeOf, song } from './data'
-import { drawOverview, drawRecording, drawSpread, moveNumbers, moveOf, movePicture } from './panels'
+import { drawOverview, drawRecording, drawSpread, moveInWords, showMove } from './panels'
+import { Glide, pulse, swapText } from './motion'
 import { type PlayRequest, Player } from './player'
 import { createTiles } from './tiles'
-import { type View, drawTimeline, errorAt } from './timeline'
-import { clock, gridPosition, litBeat, signedMs } from './time'
+import { type View, drawTimeline, missAt } from './timeline'
+import { beatPhase, clock, litBeat } from './time'
+import { enableTooltips, setTip } from './tooltip'
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id)
@@ -26,6 +28,7 @@ const ui = {
   recording: canvas('recording'),
   move: button('move'),
   whole: button('whole'),
+  voiceOnly: button('voice-only'),
   metronome: button('metronome'),
 }
 const lights = [...document.querySelectorAll('#lights i')]
@@ -34,6 +37,7 @@ const sources = [...document.querySelectorAll<HTMLButtonElement>('[data-source]'
 const opening = song.lines[0].start - 0.3
 const view: View = {
   source: 'mix',
+  blend: 0,
   selected: Math.max(0, song.cuts.findIndex((cut) => cut.clip !== null)),
   position: opening,
   left: opening,
@@ -43,13 +47,29 @@ const view: View = {
 let color = readPalette()
 let shownLine = -1
 let numbers = false
+let voiceOnly = false
+let zoomed = view.span
 
-const follow = (): void => {
-  view.left = view.position - view.span * 0.3
+// What eases on screen: zoom, jumps along the timeline, and mix <-> original.
+const reach = new Glide(view.span, 300)
+const drift = new Glide(0, 380)
+const blend = new Glide(0, 650)
+let shownBlend = -1
+let frame = 0
+
+/** Moves the playhead and lets the timeline slide after it. */
+function jumpTo(time: number): void {
+  const target = time - view.span * 0.3
+  view.position = time
+  drift.go(0, Math.max(-view.span, Math.min(view.span, view.left - target)))
+}
+
+function run(): void {
+  if (frame === 0) frame = requestAnimationFrame(tick)
 }
 
 const player = new Player((mode, at) => {
-  if (mode === 'song') view.position = at >= song.length - 0.1 ? 0 : at
+  if (mode === 'song') jumpTo(at >= song.length - 0.1 ? 0 : at)
   refresh()
 })
 const tiles = createTiles(element('tiles', HTMLElement), (line) => {
@@ -61,12 +81,23 @@ function showLine(): void {
   const line = player.mode === 'clip' ? song.cuts[view.selected].line : lineAt(view.position, view.source)
   if (line === shownLine) return
   shownLine = line
-  ui.title.textContent = song.lines[line].text
+  swapText(ui.title, song.lines[line].text)
   tiles.highlight(line)
+}
+
+function showSpread(): void {
+  shownBlend = view.blend
+  const share = `${drawSpread(ui.spread, view, color)}%`
+  ui.share.textContent = share
+  ui.spread.ariaLabel = `${share} of syllables land within 20 ms of a 16th note`
 }
 
 function draw(): void {
   view.playing = player.mode === 'song'
+  view.span = reach.value
+  view.left = view.position - view.span * 0.3 + drift.value
+  view.blend = blend.value
+  if (view.blend !== shownBlend) showSpread()
   drawOverview(ui.overview, view, color)
   drawTimeline(ui.timeline, view, color)
   const cut = song.cuts[view.selected]
@@ -75,17 +106,16 @@ function draw(): void {
   showLine()
   const lit = view.playing ? litBeat(view.position) : -1
   lights.forEach((light, i) => light.classList.toggle('on', i === lit))
+  ui.play.style.setProperty('--pulse', String(view.playing ? pulse(beatPhase(view.position)) : 0))
   ui.clock.textContent = clock(view.position)
-  ui.clock.title = `bar.beat.16th ${gridPosition(view.position)}`
 }
 
 function showCut(): void {
   const cut = song.cuts[view.selected]
-  const { ms, speed } = moveOf(cut)
-  const summary = `${signedMs(ms)}, ${speed.toFixed(2)}x speed`
-  ui.move.innerHTML = numbers ? moveNumbers(cut) : movePicture(cut)
-  ui.move.title = summary
-  ui.move.ariaLabel = `Moved ${summary}. Show numbers.`
+  const summary = moveInWords(cut)
+  showMove(ui.move, cut)
+  setTip(ui.move, summary)
+  ui.move.ariaLabel = `${summary}. Show numbers.`
   ui.move.ariaPressed = String(numbers)
   ui.whole.disabled = cut.clip === null
 }
@@ -96,18 +126,16 @@ function refresh(): void {
   ui.play.classList.toggle('playing', playing)
   ui.play.ariaLabel = playing ? 'Pause' : 'Play'
   for (const source of sources) source.ariaPressed = String(source.dataset['source'] === view.source)
-  const share = `${drawSpread(ui.spread, view, color)}%`
-  ui.share.textContent = share
-  ui.share.title = ui.spread.ariaLabel = `${share} of syllables land within 20 ms of a 16th note`
   showCut()
   draw()
+  run()
 }
 
 function tick(): void {
-  if (player.mode === 'idle') return
+  frame = 0
+  const more = player.mode !== 'idle' || reach.moving || drift.moving || blend.moving
   if (player.mode === 'song') {
     view.position = player.time
-    follow()
     const cut = cutAt(view.position, view.source)
     if (cut !== -1 && cut !== view.selected) {
       view.selected = cut
@@ -115,13 +143,13 @@ function tick(): void {
     }
   }
   draw()
-  requestAnimationFrame(tick)
+  if (more) run()
 }
 
 async function start(request: PlayRequest): Promise<void> {
   ui.play.ariaBusy = 'true'
   try {
-    if (await player.play(request)) tick()
+    if (await player.play(request)) run()
   } catch (error) {
     console.error(error)
     ui.title.textContent = "That audio didn't load. Try again."
@@ -133,9 +161,15 @@ async function start(request: PlayRequest): Promise<void> {
   refresh()
 }
 
+const songFile = (): string => {
+  if (!voiceOnly) return view.source
+  return view.source === 'mix' ? 'voice' : 'separated'
+}
+
 function playSong(from: number, to = song.length): void {
   const first = Math.max(0, from)
-  void start({ file: view.source, from: first, length: to - first, mode: 'song' })
+  jumpTo(first)
+  void start({ file: songFile(), from: first, length: to - first, mode: 'song' })
 }
 
 function playCut(): void {
@@ -149,17 +183,18 @@ function playCut(): void {
 
 function selectCut(index: number): void {
   view.selected = (index + song.cuts.length) % song.cuts.length
-  ;[view.position] = rangeOf(song.cuts[view.selected], view.source)
-  follow()
+  jumpTo(rangeOf(song.cuts[view.selected], view.source)[0])
   playCut()
   refresh()
 }
 
 function seek(time: number): void {
-  view.position = Math.max(0, time)
-  follow()
-  if (player.mode === 'song') playSong(view.position)
-  else draw()
+  const target = Math.max(0, time)
+  if (player.mode === 'song') playSong(target)
+  else {
+    jumpTo(target)
+    run()
+  }
 }
 
 function togglePlay(): void {
@@ -171,15 +206,16 @@ function togglePlay(): void {
 }
 
 function zoom(factor: number): void {
-  view.span = Math.max(1.5, Math.min(24, view.span * factor))
-  follow()
-  draw()
+  zoomed = Math.max(1.5, Math.min(24, zoomed * factor))
+  reach.go(zoomed)
+  run()
 }
 
-function setSource(source: Source): void {
+/** Applies a change to what is heard, carrying on from the same spot if the song is playing. */
+function switchSong(change: () => void): void {
   const resume = player.mode === 'song'
   if (resume) view.position = player.time
-  view.source = source
+  change()
   if (resume) playSong(view.position)
   refresh()
 }
@@ -199,9 +235,14 @@ function bindTransport(): void {
     if (cut === -1) seek(time)
     else selectCut(cut)
   })
-  ui.timeline.addEventListener('mousemove', (event) => {
-    const error = errorAt(ui.timeline, view, event)
-    ui.timeline.title = error === null ? '' : `${signedMs(error)} from the beat`
+  ui.timeline.addEventListener('pointermove', (event) => {
+    setTip(ui.timeline, missAt(ui.timeline, view, event))
+  })
+  ui.voiceOnly.addEventListener('click', () => {
+    switchSong(() => {
+      voiceOnly = !voiceOnly
+      ui.voiceOnly.ariaPressed = String(voiceOnly)
+    })
   })
   ui.metronome.addEventListener('click', () => {
     player.metronome = !player.metronome
@@ -214,11 +255,14 @@ function bindTransport(): void {
   button('zoom-out').addEventListener('click', () => {
     zoom(1.5)
   })
-  const names: Source[] = ['mix', 'voice', 'original']
+  const names: Source[] = ['mix', 'original']
   for (const name of names) {
     const target = sources.find((source) => source.dataset['source'] === name)
     target?.addEventListener('click', () => {
-      setSource(name)
+      switchSong(() => {
+        view.source = name
+        blend.go(name === 'original' ? 1 : 0)
+      })
     })
   }
 }
@@ -247,6 +291,7 @@ function bindCut(): void {
 
 function redraw(): void {
   color = readPalette()
+  shownBlend = -1
   refresh()
   tiles.draw(color)
 }
@@ -260,7 +305,7 @@ window.addEventListener('resize', redraw)
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw)
 bindTransport()
 bindCut()
-follow()
+enableTooltips()
 redraw()
 void document.fonts.ready.then(redraw)
 void player.load('mix').catch(() => null)

@@ -1,6 +1,6 @@
 import raw from './data/song.json'
 
-export type Source = 'mix' | 'voice' | 'original'
+export type Source = 'mix' | 'original'
 
 export interface Line {
   text: string
@@ -52,14 +52,30 @@ export const song: Song = raw
 
 type Range = [start: number, end: number]
 
-export const rangeOf = (item: Line | Cut, source: Source): Range =>
-  source === 'original' ? [item.originalStart, item.originalEnd] : [item.start, item.end]
+/** A version of the song, or a point between them: 0 is the mix, 1 the original. */
+type Version = Source | number
+
+function between(retimed: number, original: number, version: Version): number {
+  if (version === 'mix') return retimed
+  return version === 'original' ? original : retimed + (original - retimed) * version
+}
+
+export const rangeOf = (item: Line | Cut, version: Version): Range => [
+  between(item.start, item.originalStart, version),
+  between(item.end, item.originalEnd, version),
+]
 
 export const peaksOf = (source: Source): number[] =>
   source === 'original' ? song.peaks.original : song.peaks.retimed
 
-export const hitOf = (hit: Hit, source: Source): { time: number; error: number } =>
-  source === 'original' ? { time: hit.originalTime, error: hit.originalError } : hit
+export const hitOf = (hit: Hit, version: Version): { time: number; error: number } => ({
+  time: between(hit.time, hit.originalTime, version),
+  error: between(hit.error, hit.originalError, version),
+})
+
+/** Where the first cut of a line starts. */
+export const lineStart = (line: number, version: Version): number =>
+  Math.min(...song.cuts.filter((cut) => cut.line === line).map((cut) => rangeOf(cut, version)[0]))
 
 export const cutAt = (time: number, source: Source): number =>
   song.cuts.findIndex((cut) => {

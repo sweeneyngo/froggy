@@ -24,6 +24,12 @@ export function gridPosition(seconds: number): string {
   return `${Math.floor(step / 16) + 1}.${Math.floor((step % 16) / 4) + 1}.${(step % 4) + 1}`
 }
 
+/** How far into the current beat `seconds` is, 0-1. */
+export function beatPhase(seconds: number): number {
+  const beats = (seconds - GRID_START) / BEAT
+  return beats - Math.floor(beats)
+}
+
 /** Beat within the bar (0-3) while its light should be lit, otherwise -1. */
 export function litBeat(seconds: number): number {
   const beats = (seconds - GRID_START) / BEAT
@@ -35,6 +41,12 @@ export function signedMs(ms: number): string {
   const rounded = Math.round(ms)
   if (rounded === 0) return '0 ms'
   return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)} ms`
+}
+
+export function missInWords(errorMs: number): string {
+  const ms = Math.abs(Math.round(errorMs))
+  if (ms === 0) return 'On the beat'
+  return `${ms} ms ${errorMs > 0 ? 'late' : 'early'}`
 }
 
 export function onBeatPercent(errors: readonly number[]): number {

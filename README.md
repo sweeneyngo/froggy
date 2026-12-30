@@ -2,7 +2,7 @@
 
 Every Lúcio voice cut in flake's mashup ["You Broke it Down on the Wrong Beat"](https://www.youtube.com/watch?v=z7cMc0xTSzI), moved onto the beat and laid out on a timeline.
 
-Play the retimed mix, the voice alone or the original, and click any cut to hear the game recording it came from. Each dot under the timeline is a syllable: green when it lands within 20 ms of a 16th note, rust when it doesn't. 39% of syllables were on the beat in the original, and 93% are now.
+Play the retimed mix or the original, with or without the backing track, and click any cut to hear the game recording it came from. Each dot under the timeline is a syllable: green when it lands within 20 ms of a 16th note, rust when it doesn't. 39% of syllables were on the beat in the original, and 93% are now.
 
 froggy is a static TypeScript site with no runtime dependencies. It talks to no server.
 

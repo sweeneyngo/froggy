@@ -14,49 +14,67 @@
   </head>
   <body>
     <main>
-      <header>
-        <h1><svg viewBox="4 74 504 364" role="img" aria-label="froggy"><path fill-rule="evenodd" d="M256 203.3C236.8 203.3 220 209.9 202.8 210.5C189.5 210.7 168.4 191.2 149.3 186.8C139.5 187 131.5 186 131.9 194.9C120.8 219.2 111.4 250 103.2 272.8C100.8 283.7 84.1 290.2 83.6 304.1C85.5 311.8 97.5 337 109.5 346.4C114.4 356 131.4 359.7 144.4 368.3C166.9 379.2 192.4 407.7 213.4 413.9C225.5 420.9 241.1 422 256 422C270.9 422 286.5 420.9 298.6 413.9C319.6 407.7 345.1 379.2 367.6 368.3C380.6 359.7 397.6 356 402.5 346.4C414.5 337 426.5 311.8 428.4 304.1C427.9 290.2 411.2 283.7 408.8 272.8C400.6 250 391.2 219.2 380.1 194.9C380.5 186 372.5 187 362.7 186.8C343.6 191.2 322.5 210.7 309.2 210.5C292 209.9 275.2 203.3 256 203.3ZM256 90C178.8 90 107 125.8 83.9 205.9C77 213.7 59.9 213.6 60.6 234.8C61.8 266.3 62.8 294.9 62.9 324.8C61.3 337.9 64.1 352.4 77.9 347.7C77.5 336.8 69.6 324.4 71.8 311.5C70.4 300.9 71.4 296 71 286.3C70.8 278.7 80.7 272.3 82.9 265.8C87.2 241 100.6 211.6 108.6 191.3C132.5 136.3 187.2 110.8 256 110.8C324.8 110.8 379.5 136.3 403.4 191.3C411.4 211.6 424.8 241 429.1 265.8C431.3 272.3 441.2 278.7 441 286.3C440.6 296 441.6 300.9 440.2 311.5C442.4 324.4 434.5 336.8 434.1 347.7C447.9 352.4 450.7 337.9 449.1 324.8C449.2 294.9 450.2 266.3 451.4 234.8C452.1 213.6 435 213.7 428.1 205.9C405 125.8 333.2 90 256 90ZM46 233.7C45.9 223.8 44.3 221.3 36.2 222.8C29.5 225.2 11.6 228.6 10 239.3C6.8 262.2 8.4 292.6 8.3 313.9C10.2 329.1 26.3 336.4 37.1 340.7C43.1 343.9 45.6 340.9 47 335C47.2 300.9 47.6 265.9 46 233.7ZM466 233.7C466.1 223.8 467.7 221.3 475.8 222.8C482.5 225.2 500.4 228.6 502 239.3C505.2 262.2 503.6 292.6 503.7 313.9C501.8 329.1 485.7 336.4 474.9 340.7C468.9 343.9 466.4 340.9 465 335C464.8 300.9 464.4 265.9 466 233.7ZM256 311.2C233.2 311.2 209.5 303.4 187.3 293.9C183.8 294.4 178.4 302.6 182.4 308.4C207.8 327.9 228.2 336.1 256 336.1C283.8 336.1 304.2 327.9 329.6 308.4C333.6 302.6 328.2 294.4 324.7 293.9C302.5 303.4 278.8 311.2 256 311.2ZM127.9 265.5a27.8 32.3 0 1 0 55.7 0a27.8 32.3 0 1 0 -55.7 0ZM328.4 265.5a27.8 32.3 0 1 0 55.7 0a27.8 32.3 0 1 0 -55.7 0Z"/></svg></h1>
-        <div class="sources" role="group" aria-label="What to play">
-          <button data-source="mix" aria-pressed="true">mix</button>
-          <button data-source="voice" aria-pressed="false">voice</button>
-          <button data-source="original" aria-pressed="false">original</button>
+      <div class="page player">
+        <header>
+          <h1><svg viewBox="4 74 504 364" role="img" aria-label="froggy"><path fill-rule="evenodd" d="M256 203.3C236.8 203.3 220 209.9 202.8 210.5C189.5 210.7 168.4 191.2 149.3 186.8C139.5 187 131.5 186 131.9 194.9C120.8 219.2 111.4 250 103.2 272.8C100.8 283.7 84.1 290.2 83.6 304.1C85.5 311.8 97.5 337 109.5 346.4C114.4 356 131.4 359.7 144.4 368.3C166.9 379.2 192.4 407.7 213.4 413.9C225.5 420.9 241.1 422 256 422C270.9 422 286.5 420.9 298.6 413.9C319.6 407.7 345.1 379.2 367.6 368.3C380.6 359.7 397.6 356 402.5 346.4C414.5 337 426.5 311.8 428.4 304.1C427.9 290.2 411.2 283.7 408.8 272.8C400.6 250 391.2 219.2 380.1 194.9C380.5 186 372.5 187 362.7 186.8C343.6 191.2 322.5 210.7 309.2 210.5C292 209.9 275.2 203.3 256 203.3ZM256 90C178.8 90 107 125.8 83.9 205.9C77 213.7 59.9 213.6 60.6 234.8C61.8 266.3 62.8 294.9 62.9 324.8C61.3 337.9 64.1 352.4 77.9 347.7C77.5 336.8 69.6 324.4 71.8 311.5C70.4 300.9 71.4 296 71 286.3C70.8 278.7 80.7 272.3 82.9 265.8C87.2 241 100.6 211.6 108.6 191.3C132.5 136.3 187.2 110.8 256 110.8C324.8 110.8 379.5 136.3 403.4 191.3C411.4 211.6 424.8 241 429.1 265.8C431.3 272.3 441.2 278.7 441 286.3C440.6 296 441.6 300.9 440.2 311.5C442.4 324.4 434.5 336.8 434.1 347.7C447.9 352.4 450.7 337.9 449.1 324.8C449.2 294.9 450.2 266.3 451.4 234.8C452.1 213.6 435 213.7 428.1 205.9C405 125.8 333.2 90 256 90ZM46 233.7C45.9 223.8 44.3 221.3 36.2 222.8C29.5 225.2 11.6 228.6 10 239.3C6.8 262.2 8.4 292.6 8.3 313.9C10.2 329.1 26.3 336.4 37.1 340.7C43.1 343.9 45.6 340.9 47 335C47.2 300.9 47.6 265.9 46 233.7ZM466 233.7C466.1 223.8 467.7 221.3 475.8 222.8C482.5 225.2 500.4 228.6 502 239.3C505.2 262.2 503.6 292.6 503.7 313.9C501.8 329.1 485.7 336.4 474.9 340.7C468.9 343.9 466.4 340.9 465 335C464.8 300.9 464.4 265.9 466 233.7ZM256 311.2C233.2 311.2 209.5 303.4 187.3 293.9C183.8 294.4 178.4 302.6 182.4 308.4C207.8 327.9 228.2 336.1 256 336.1C283.8 336.1 304.2 327.9 329.6 308.4C333.6 302.6 328.2 294.4 324.7 293.9C302.5 303.4 278.8 311.2 256 311.2ZM127.9 265.5a27.8 32.3 0 1 0 55.7 0a27.8 32.3 0 1 0 -55.7 0ZM328.4 265.5a27.8 32.3 0 1 0 55.7 0a27.8 32.3 0 1 0 -55.7 0Z"/></svg></h1>
+          <div class="sources" role="group" aria-label="What to play">
+            <button data-source="mix" data-tip="The retimed voice over the original backing track" aria-pressed="true">mix</button>
+            <button data-source="original" data-tip="The video as it was, before retiming" aria-pressed="false">original</button>
+          </div>
+          <span class="grow"></span>
+          <div class="tools">
+            <button class="tool icon" id="voice-only" data-tip="Voice only" aria-pressed="false" aria-label="Voice only"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V5A2.5 2.5 0 0 1 10 2.5zM4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5M7.5 17.5h5"/></svg></button>
+            <button class="tool icon" id="metronome" data-tip="Metronome: a click on every beat" aria-pressed="false" aria-label="Metronome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2.5h5L16 17.5H4zM10 13l5.5-8M5.2 13h9.6"/></svg></button>
+            <button class="tool zoom" id="zoom-out" data-tip="See more of the song at once" aria-label="Zoom out">−</button>
+            <button class="tool zoom" id="zoom-in" data-tip="See less, in more detail" aria-label="Zoom in">+</button>
+          </div>
+        </header>
+        <div class="now">
+          <button id="play" aria-label="Play">
+            <svg class="to-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg>
+            <svg class="to-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 2.5h4.6v15H3.5zM11.9 2.5h4.6v15h-4.6z"/></svg>
+          </button>
+          <div id="title"></div>
+          <div id="clock"></div>
         </div>
-        <span class="grow"></span>
-        <button class="tool icon" id="metronome" aria-pressed="false" aria-label="Metronome" title="Metronome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2.5h5L16 17.5H4zM10 13l5.5-8M5.2 13h9.6"/></svg></button>
-        <button class="tool zoom" id="zoom-out" aria-label="Zoom out">−</button>
-        <button class="tool zoom" id="zoom-in" aria-label="Zoom in">+</button>
-      </header>
-      <div class="now">
-        <button id="play" aria-label="Play">
-          <svg class="to-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg>
-          <svg class="to-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 2.5h4.6v15H3.5zM11.9 2.5h4.6v15h-4.6z"/></svg>
-        </button>
-        <div id="title"></div>
-        <div id="clock"></div>
-      </div>
-      <canvas id="overview" aria-label="The whole song. Click to jump."></canvas>
-      <canvas id="timeline" aria-label="Cuts on the beat grid, with a marker for each syllable. Click a cut to hear it."></canvas>
-      <div class="key">
-        <span id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <canvas id="spread" role="img"></canvas>
-        <b id="share"></b>
-        <span class="grow"></span>
-        <span><i class="swatch game"></i>game</span>
-        <span><i class="swatch video"></i>video</span>
-        <span><i class="swatch off"></i>off beat</span>
-      </div>
-      <section class="cut" aria-label="Selected cut">
-        <button id="play-cut" aria-label="Play this cut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg></button>
-        <canvas id="recording" aria-label="Source recording, with the used part lit"></canvas>
-        <button id="move" aria-pressed="false"></button>
-        <div class="actions">
-          <button class="tool icon" id="previous" aria-label="Previous cut" title="Previous cut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
-          <button class="tool icon" id="next" aria-label="Next cut" title="Next cut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
-          <button class="tool icon" id="whole" aria-label="Play the whole recording" title="Play the whole recording"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4M6.5 5v10M10 2.5v15M13.5 5v10M17 8v4"/></svg></button>
-          <button class="tool icon" id="in-song" aria-label="Play it in the song" title="Play it in the song"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 15.5V4.5l9-2v11M7.5 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M16.5 13.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></button>
+        <canvas id="overview" aria-label="The whole song. Click to jump."></canvas>
+        <canvas id="timeline" aria-label="Cuts on the beat grid, with a marker for each syllable. Click a cut to hear it."></canvas>
+        <div class="key">
+          <span id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <canvas id="spread" data-tip="Distance from the beat" role="img"></canvas>
+          <b id="share" data-tip="Syllables on the beat"></b>
+          <span class="grow"></span>
+          <div class="legend">
+            <span data-tip="Game recording"><i class="swatch game"></i>game</span>
+            <span data-tip="Lifted from the video"><i class="swatch video"></i>video</span>
+            <span data-tip="Over 20 ms off"><i class="swatch off"></i>off beat</span>
+          </div>
         </div>
+        <section class="cut" aria-label="Selected cut">
+          <button id="play-cut" data-tip="Play this cut" aria-label="Play this cut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg></button>
+          <canvas id="recording" data-tip="Source recording" aria-label="Source recording, with the used part lit"></canvas>
+          <button id="move" aria-pressed="false">
+              <svg viewBox="0 0 190 40" aria-hidden="true">
+                <path class="axis" d="M1 12h188" />
+                <rect class="path" x="95" y="11" width="84" height="2" />
+                <circle class="was" cx="95" cy="12" r="5" />
+                <circle class="is" cx="95" cy="12" r="5.5" />
+                <rect class="before" x="1" y="27" width="188" height="4" rx="2" />
+                <rect class="after" x="1" y="34" width="188" height="4" rx="2" />
+              </svg>
+              <span class="numbers"></span>
+            </button>
+          <div class="actions">
+            <button class="tool icon" id="previous" data-tip="Previous cut" aria-label="Previous cut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+            <button class="tool icon" id="next" data-tip="Next cut" aria-label="Next cut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+            <button class="tool icon" id="whole" data-tip="Play the whole recording" aria-label="Play the whole recording"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4M6.5 5v10M10 2.5v15M13.5 5v10M17 8v4"/></svg></button>
+            <button class="tool icon" id="in-song" data-tip="Play this cut in the song" aria-label="Play it in the song"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 15.5V4.5l9-2v11M7.5 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M16.5 13.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></button>
+          </div>
+        </section>
+      </div>
+      <section class="lines" aria-label="Lines">
+        <div class="page" id="tiles"></div>
       </section>
-      <section id="tiles" aria-label="Lines"></section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
